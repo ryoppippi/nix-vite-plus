@@ -17,7 +17,7 @@ jobs:
       - uses: ./.github/actions/setup-nix
       - name: Check Nix formatting
         run: cd dev && nix fmt -- --fail-on-change
-      - name: Run git-hooks checks
+      - name: Run repo-hooks checks
         run: cd dev && nix flake check -L
 
   build-and-test:

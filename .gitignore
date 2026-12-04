@@ -3,4 +3,3 @@ result-*
 node_modules
 sources.old.json
 .direnv
-.pre-commit-config.yaml
