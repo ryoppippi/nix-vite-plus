@@ -1,14 +1,21 @@
 {
   description = "Development environment for nix-vite-plus";
 
+  nixConfig = {
+    extra-substituters = [ "https://ryoppippi.cachix.org" ];
+    extra-trusted-public-keys = [
+      "ryoppippi.cachix.org-1:b2LbtWNvJeL/qb1B6TYOMK+apaCps4SCbzlPRfSQIms="
+    ];
+  };
+
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+    # repo-hooks finds the events to register by running hk with this nixpkgs' git, which needs
+    # config-based hooks (Git 2.54+), and its hk is on ryoppippi.cachix.org only as built with
+    # its own pinned nixpkgs. So this flake follows repo-hooks' nixpkgs, not the other way round.
+    nixpkgs.follows = "repo-hooks/nixpkgs";
     flake-parts.url = "github:hercules-ci/flake-parts";
 
-    git-hooks = {
-      url = "github:cachix/git-hooks.nix";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
+    repo-hooks.url = "github:x-ryoppippi/repo-hooks.nix";
 
     treefmt-nix = {
       url = "github:numtide/treefmt-nix";
@@ -21,22 +28,21 @@
     flake-parts.lib.mkFlake { inherit inputs; } {
       imports = [
         inputs.treefmt-nix.flakeModule
-        inputs.git-hooks.flakeModule
+        inputs.repo-hooks.flakeModules.default
       ];
 
-      systems = [
-        "x86_64-linux"
-        "aarch64-linux"
-        "x86_64-darwin"
-        "aarch64-darwin"
-      ];
+      systems = import ../nix/systems.nix;
 
       perSystem =
         {
           config,
+          lib,
           pkgs,
           ...
         }:
+        let
+          treefmt = lib.getExe config.treefmt.build.wrapper;
+        in
         {
           treefmt = {
             # treefmt's own detection asks git for the top level. The default,
@@ -58,20 +64,21 @@
             };
           };
 
-          pre-commit.settings = {
+          repo-hooks = {
             src = ./..;
-            package = pkgs.prek;
-            hooks = {
-              treefmt = {
-                enable = true;
-                package = config.treefmt.build.wrapper;
-              };
-              gitleaks = {
-                enable = true;
-                name = "gitleaks";
-                entry = "${pkgs.gitleaks}/bin/gitleaks protect --staged --config ${./..}/.gitleaks.toml";
-                language = "system";
-                pass_filenames = false;
+            settings.hooks.pre-commit = {
+              fix = true;
+              stash = "git";
+              steps = {
+                treefmt = {
+                  glob = "**/*";
+                  check = "${treefmt} --fail-on-change --no-cache {{files}}";
+                  fix = "${treefmt} {{files}}";
+                };
+                gitleaks = {
+                  depends = [ "treefmt" ];
+                  check = "${lib.getExe pkgs.gitleaks} protect --staged --config .gitleaks.toml";
+                };
               };
             };
           };
@@ -81,8 +88,9 @@
           };
 
           devShells.default = pkgs.mkShellNoCC {
-            inherit (config.pre-commit) shellHook;
+            inherit (config.repo-hooks) shellHook;
             packages = [
+              config.repo-hooks.runner
               config.packages.typos
               config.packages.typos-lsp
               pkgs.gitleaks
