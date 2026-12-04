@@ -9,12 +9,10 @@
   };
 
   inputs = {
-    # repo-hooks finds the events to register by running hk with this nixpkgs' git, which needs
-    # config-based hooks (Git 2.54+), and its hk is on ryoppippi.cachix.org only as built with
-    # its own pinned nixpkgs. So this flake follows repo-hooks' nixpkgs, not the other way round.
-    nixpkgs.follows = "repo-hooks/nixpkgs";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
     flake-parts.url = "github:hercules-ci/flake-parts";
 
+    # repo-hooks keeps its own nixpkgs: its hk is on ryoppippi.cachix.org only as built with it.
     repo-hooks.url = "github:x-ryoppippi/repo-hooks.nix";
 
     treefmt-nix = {

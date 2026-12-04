@@ -65,17 +65,33 @@
         "type": "github"
       }
     },
+    "nixpkgs_2": {
+      "locked": {
+        "lastModified": 1796087880,
+        "narHash": "sha256-P2MPChVGraSc3Lt8RCUpTwu07reSinLxqmVV/rzq2io=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "c555305170f8bdcc9d420912c04cdf3d6d61d08c",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "ref": "nixos-unstable",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
     "repo-hooks": {
       "inputs": {
         "hk": "hk",
-        "nixpkgs": "nixpkgs"
+        "nixpkgs": "nixpkgs_2"
       },
       "locked": {
-        "lastModified": 1796332207,
-        "narHash": "sha256-58k5xG5Ne/DWUnRUoQMRyS+GjFGTNP1Kz7hoCPnbw/Y=",
+        "lastModified": 1796401500,
+        "narHash": "sha256-KY8lHgzl/NohNAsWEBYu+BoDT2v19UmGMoStvR+FgAw=",
         "owner": "x-ryoppippi",
         "repo": "repo-hooks.nix",
-        "rev": "cb0630afdf093c92cd0cc76a2f9259b648b7fe40",
+        "rev": "75f3e8d4db6d4179f5c58aba3663daeb617c39e6",
         "type": "github"
       },
       "original": {
@@ -87,10 +103,7 @@
     "root": {
       "inputs": {
         "flake-parts": "flake-parts",
-        "nixpkgs": [
-          "repo-hooks",
-          "nixpkgs"
-        ],
+        "nixpkgs": "nixpkgs",
         "repo-hooks": "repo-hooks",
         "treefmt-nix": "treefmt-nix"
       }
